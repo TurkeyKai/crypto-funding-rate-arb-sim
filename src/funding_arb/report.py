@@ -31,7 +31,16 @@ def _equity_svg(res: FundingArbResult) -> str:
     )
 
 
-def generate_html_report(res: FundingArbResult, output_path: Optional[Path] = None) -> str:
+def generate_html_report(
+    res: FundingArbResult,
+    briefing: Optional[str] = None,
+    used_lm_studio: bool = False,
+    output_path: Optional[Path] = None,
+) -> str:
+    brief_html = ""
+    if briefing:
+        src = "Local LM Studio Live" if used_lm_studio else "Offline Deterministic Fallback"
+        brief_html = f'<div style="margin-top:16px;padding:14px;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;"><h2>Carry Desk Memo ({src})</h2><pre style="white-space:pre-wrap;font-family:inherit;margin:0;">{briefing}</pre></div>'
     html = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><title>Delta-Neutral Funding Rate Arbitrage Report</title>
 <style>
@@ -52,6 +61,7 @@ h1{{color:#7c2d12;margin-top:0;}} h2{{color:#9a3412;border-bottom:1px solid #efd
 <h2>Cumulative Carry Equity Curve</h2>
 {_equity_svg(res)}
 <p>Funding Collected: <strong>${res.total_funding_pnl:,.2f}</strong> | Fee Drag: <strong>${res.total_fee_drag:,.2f}</strong> | Active Intervals: <strong>{res.active_periods}/{res.n_periods_8h}</strong> | Entries: <strong>{res.trades_executed}</strong></p>
+{brief_html}
 </div></body></html>"""
     if output_path is not None:
         output_path.parent.mkdir(parents=True, exist_ok=True)
